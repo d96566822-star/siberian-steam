@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIBERIAN STEAM — Банный комплекс премиум-класса</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'dark-wood': '#0E0C0A',
+                        'cedar': '#181411',
+                        'beige': '#F4EDE4',
+                        'gold': '#D4A359',
+                        'gold-light': '#E8C078',
+                        'gold-dark': '#B8863A',
+                    },
+                    fontFamily: {
+                        'serif': ['Cormorant Garamond', 'serif'],
+                        'sans': ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { scroll-behavior: smooth; }
+        body {
+            background-color: #0E0C0A;
+            color: #F4EDE4;
+            font-family: 'Inter', sans-serif;
+        }
+        .font-serif { font-family: 'Cormorant Garamond', serif; }
+
+        /* Steam animation */
+        @keyframes steam-rise {
+            0% { transform: translateY(0) translateX(0) scale(1); opacity: 0; }
+            20% { opacity: 0.3; }
+            50% { opacity: 0.15; }
+            100% { transform: translateY(-100vh) translateX(50px) scale(1.5); opacity: 0; }
+        }
+        .steam-particle {
+            position: absolute;
+            bottom: 0;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
+            animation: steam-rise linear infinite;
+            pointer-events: none;
+        }
+        .steam-particle:nth-child(1) { left: 10%; animation-duration: 8s; animation-delay: 0s; width: 120px; height: 120px; }
+        .steam-particle:nth-child(2) { left: 25%; animation-duration: 10s; animation-delay: 2s; width: 80px; height: 80px; }
+        .steam-particle:nth-child(3) { left: 45%; animation-duration: 9s; animation-delay: 4s; width: 150px; height: 150px; }
+        .steam-particle:nth-child(4) { left: 60%; animation-duration: 11s; animation-delay: 1s; width: 90px; height: 90px; }
+        .steam-particle:nth-child(5) { left: 75%; animation-duration: 7s; animation-delay: 3s; width: 110px; height: 110px; }
+        .steam-particle:nth-child(6) { left: 90%; animation-duration: 12s; animation-delay: 5s; width: 70px; height: 70px; }
+        .steam-particle:nth-child(7) { left: 35%; animation-duration: 9.5s; animation-delay: 6s; width: 130px; height: 130px; }
+        .steam-particle:nth-child(8) { left: 55%; animation-duration: 8.5s; animation-delay: 7s; width: 100px; height: 100px; }
+
+        /* Reveal on scroll */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Image hover zoom */
+        .img-zoom {
+            transition: transform 0.6s ease;
+        }
+        .img-zoom:hover {
+            transform: scale(1.05);
+        }
+
+        /* Image fallback gradients */
+        .img-fallback {
+            background: linear-gradient(135deg, #1a1410 0%, #2a1f15 30%, #3d2b1a 60%, #1a1410 100%);
+            position: relative;
+        }
+        .img-fallback::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at 30% 50%, rgba(212,163,89,0.15) 0%, transparent 60%);
+        }
+
+        .img-fallback-2 {
+            background: linear-gradient(160deg, #1a1410 0%, #2d1f12 40%, #4a3520 70%, #1a1410 100%);
+            position: relative;
+        }
+        .img-fallback-2::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at 70% 40%, rgba(212,163,89,0.12) 0%, transparent 55%);
+        }
+
+        .img-fallback-3 {
+            background: linear-gradient(145deg, #0f0d0a 0%, #2a1e14 35%, #3a2818 65%, #0f0d0a 100%);
+            position: relative;
+        }
+        .img-fallback-3::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at 50% 60%, rgba(184,134,58,0.18) 0%, transparent 50%);
+        }
+
+        /* Gold glow effect */
+        .gold-glow {
+            box-shadow: 0 0 30px rgba(212,163,89,0.1), 0 0 60px rgba(212,163,89,0.05);
+        }
+        .gold-glow:hover {
+            box-shadow: 0 0 40px rgba(212,163,89,0.2), 0 0 80px rgba(212,163,89,0.1);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        .modal-content {
+            transform: scale(0.9) translateY(20px);
+            transition: transform 0.3s ease;
+        }
+        .modal-overlay.active .modal-content {
+            transform: scale(1) translateY(0);
+        }
+
+        /* Gallery lightbox */
+        .lightbox {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .lightbox.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0E0C0A; }
+        ::-webkit-scrollbar-thumb { background: #D4A359; border-radius: 4px; }
+
+        /* Header blur */
+        .header-blur {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        /* Pinterest-style gallery */
+        .gallery-masonry {
+            column-count: 3;
+            column-gap: 16px;
+        }
+        .gallery-masonry > div {
+            break-inside: avoid;
+            margin-bottom: 16px;
+        }
+        @media (max-width: 1024px) {
+            .gallery-masonry { column-count: 2; }
+        }
+        @media (max-width: 640px) {
+            .gallery-masonry { column-count: 1; }
+        }
+
+        /* Button shine */
+        .btn-gold {
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-gold::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent 40%, rgba(255,255,255,0.1) 50%, transparent 60%);
+            transition: transform 0.6s ease;
+            transform: translateX(-100%);
+        }
+        .btn-gold:hover::after {
+            transform: translateX(100%);
+        }
+
+        /* Divider */
+        .gold-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #D4A359, transparent);
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+
+    <!-- HEADER -->
+    <header id="header" class="fixed top-0 left-0 right-0 z-50 header-blur bg-dark-wood/70 border-b border-gold/10 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo -->
+                <a href="#home" class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full border border-gold/50 flex items-center justify-center">
+                        <span class="text-gold font-serif text-lg font-bold">S</span>
+                    </div>
+                    <span class="font-serif text-xl tracking-wider text-beige">SIBERIAN <span class="text-gold">STEAM</span></span>
+                </a>
+                <!-- Navigation -->
+                <nav class="hidden lg:flex items-center gap-8">
+                    <a href="#home" class="text-sm text-beige/80 hover:text-gold transition-colors duration-300">Главная</a>
+                    <a href="#about" class="text-sm text-beige/80 hover:text-gold transition-colors duration-300">О нас</a>
+                    <a href="#baths" class="text-sm text-beige/80 hover:text-gold transition-colors duration-300">Наши бани</a>
+                    <a href="#services" class="text-sm text-beige/80 hover:text-gold transition-colors duration-300">Услуги</a>
+                    <a href="#gallery" class="text-sm text-beige/80 hover:text-gold transition-colors duration-300">Галерея</a>
+                    <a href="#pricing" class="text-sm text-beige/80 hover:text-gold transition-colors duration-300">Цены</a>
+                    <a href="#contacts" class="text-sm text-beige/80 hover:text-gold transition-colors duration-300">Контакты</a>
+                </nav>
+                <!-- CTA Button -->
+                <a href="#booking" class="hidden sm:inline-flex btn-gold bg-gold hover:bg-gold-light text-dark-wood font-semibold text-sm px-6 py-2.5 rounded transition-colors duration-300">
+                    Забронировать
+                </a>
+                <!-- Mobile menu button -->
+                <button id="mobile-menu-btn" class="lg:hidden text-beige p-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <!-- Mobile menu -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-cedar border-t border-gold/10">
+            <div class="px-4 py-4 space-y-3">
+                <a href="#home" class="block text-beige/80 hover:text-gold transition-colors py-2">Главная</a>
+                <a href="#about" class="block text-beige/80 hover:text-gold transition-colors py-2">О нас</a>
+                <a href="#baths" class="block text-beige/80 hover:text-gold transition-colors py-2">Наши бани</a>
+                <a href="#services" class="block text-beige/80 hover:text-gold transition-colors py-2">Услуги</a>
+                <a href="#gallery" class="block text-beige/80 hover:text-gold transition-colors py-2">Галерея</a>
+                <a href="#pricing" class="block text-beige/80 hover:text-gold transition-colors py-2">Цены</a>
+                <a href="#contacts" class="block text-beige/80 hover:text-gold transition-colors py-2">Контакты</a>
+                <a href="#booking" class="block text-center bg-gold text-dark-wood font-semibold py-2.5 rounded mt-3">Забронировать</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section id="home" class="relative min-h-screen flex items-center justify-center overflow-hidden">
+        <!-- Background image -->
+        <div class="absolute inset-0 img-fallback">
+            <img src="https://images.unsplash.com/photo-1660735698223-23a4edefa264?auto=format&fit=crop&w=1920&q=80" 
+                 alt="Деревянная парная" 
+                 class="w-full h-full object-cover"
+                 onerror="this.style.opacity='0'">
+            <div class="absolute inset-0 bg-dark-wood/60"></div>
+        </div>
+        <!-- Steam particles -->
+        <div class="absolute inset-0 pointer-events-none overflow-hidden">
+            <div class="steam-particle"></div>
+            <div class="steam-particle"></div>
+            <div class="steam-particle"></div>
+            <div class="steam-particle"></div>
+            <div class="steam-particle"></div>
+            <div class="steam-particle"></div>
+            <div class="steam-particle"></div>
+            <div class="steam-particle"></div>
+        </div>
+        <!-- Content -->
+        <div class="relative z-10 text-center px-4 max-w-5xl mx-auto">
+            <div class="mb-6">
+                <span class="inline-block text-gold text-sm tracking-[0.3em] uppercase font-sans">Банный комплекс премиум-класса</span>
+            </div>
+            <h1 class="font-serif text-4xl sm:text-5xl md:text-7xl font-light leading-tight mb-6 text-beige">
+                SIBERIAN STEAM —<br>
+                <span class="text-gold">Идеальное место</span> для настоящего отдыха
+            </h1>
+            <p class="text-lg sm:text-xl text-beige/70 max-w-2xl mx-auto mb-10 font-light">
+                Традиции русской бани. Атмосфера полного расслабления
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="#booking" class="btn-gold bg-gold hover:bg-gold-light text-dark-wood font-semibold px-8 py-4 rounded text-sm tracking-wider transition-all duration-300">
+                    ЗАБРОНИРОВАТЬ
+                </a>
+                <a href="#about" class="border border-beige/30 hover:border-gold text-beige hover:text-gold font-semibold px-8 py-4 rounded text-sm tracking-wider transition-all duration-300">
+                    ПОЗНАКОМИТЬСЯ С КОМПЛЕКСОМ
+                </a>
+            </div>
+        </div>
+        <!-- Scroll indicator -->
+        <div class="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
+            <svg class="w-6 h-6 text-gold/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
+            </svg>
+        </div>
+    </section>
+
+    <!-- ABOUT SECTION -->
+    <section id="about" class="py-24 lg:py-32">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="reveal grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+                <!-- Images -->
+                <div class="relative">
+                    <div class="img-fallback-2 rounded-lg overflow-hidden img-zoom mb-6">
+                        <img src="https://images.unsplash.com/photo-1583416750470-965b2707b355?auto=format&fit=crop&w=800&q=80" 
+                             alt="Интерьер бани" 
+                             class="w-full h-72 object-cover"
+                             onerror="this.style.opacity='0'">
+                    </div>
+                    <div class="img-fallback-3 rounded-lg overflow-hidden img-zoom ml-auto w-4/5">
+                        <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=800&q=80" 
+                             alt="Деревянный сруб" 
+                             class="w-full h-56 object-cover"
+                             onerror="this.style.opacity='0'">
+                    </div>
+                    <!-- Decorative element -->
+                    <div class="absolute -bottom-4 -left-4 w-24 h-24 border border-gold/20 rounded-lg"></div>
+                </div>
+                <!-- Text -->
+                <div>
+                    <span class="text-gold text-sm tracking-[0.2em] uppercase">О нашем комплексе</span>
+                    <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-light mt-4 mb-8 text-beige leading-tight">
+                        Место, где время<br><span class="text-gold">замедляется</span>
+                    </h2>
+                    <div class="space-y-5 text-beige/70 leading-relaxed">
+                        <p>
+                            SIBERIAN STEAM — это не просто баня. Это пространство, созданное для тех, кто ценит настоящие традиции русского парения и понимает силу живого огня, натурального дерева и чистого пара.
+                        </p>
+                        <p>
+                            Наши бани построены из отборного алтайского кедра, возраст которого превышает 300 лет. Каждая доска хранит тепло сибирского солнца и аромат таёжного леса. Мы бережно сохранили вековые традиции мастеров банного дела.
+                        </p>
+                        <p>
+                            Здесь нет суеты. Только мягкий свет, потрескивание дров, аромат берёзовых веников и то ощущение абсолютного покоя, которое невозможно найти больше нигде.
+                        </p>
+                    </div>
+                    <div class="mt-10 flex items-center gap-8">
+                        <div>
+                            <span class="font-serif text-3xl text-gold">12+</span>
+                            <p class="text-sm text-beige/50 mt-1">лет опыта</p>
+                        </div>
+                        <div class="w-px h-12 bg-gold/20"></div>
+                        <div>
+                            <span class="font-serif text-3xl text-gold">5000+</span>
+                            <p class="text-sm text-beige/50 mt-1">довольных гостей</p>
+                        </div>
+                        <div class="w-px h-12 bg-gold/20"></div>
+                        <div>
+                            <span class="font-serif text-3xl text-gold">4</span>
+                            <p class="text-sm text-beige/50 mt-1">уникальных бани</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- DIVIDER -->
+    <div class="gold-divider max-w-xl mx-auto"></div>
+
+    <!-- OUR BATHS SECTION -->
+    <section id="baths" class="py-24 lg:py-32">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal">
+                <span class="text-gold text-sm tracking-[0.2em] uppercase">Наши пространства</span>
+                <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-light mt-4 text-beige">
+                    Выберите свою <span class="text-gold">баню</span>
+                </h2>
+                <p class="text-beige/60 mt-4 max-w-2xl mx-auto">Каждая баня — это уникальная атмосфера, созданная с вниманием к каждой детали</p>
+            </div>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 reveal">
+                <!-- Bath 1 -->
+                <div class="group bg-cedar rounded-lg overflow-hidden gold-glow transition-all duration-500 hover:-translate-y-2">
+                    <div class="img-fallback overflow-hidden h-56">
+                        <img src="https://images.unsplash.com/photo-1728404259075-209cfb5bb89c?auto=format&fit=crop&w=600&q=80" 
+                             alt="Русская баня" 
+                             class="w-full h-full object-cover img-zoom"
+                             onerror="this.style.opacity='0'">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-serif text-xl text-beige mb-2">Русская баня</h3>
+                        <p class="text-sm text-beige/60 mb-3">Классическая парная на дровах с берёзовыми вениками</p>
+                        <div class="flex items-center gap-2 text-xs text-gold/80 mb-4">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                            <span>До 6 гостей</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-gold font-serif text-xl">4 500 ₽<span class="text-xs text-beige/50">/час</span></span>
+                            <button onclick="openBathModal(0)" class="text-sm text-beige/60 hover:text-gold transition-colors border-b border-beige/20 hover:border-gold">Подробнее</button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Bath 2 -->
+                <div class="group bg-cedar rounded-lg overflow-hidden gold-glow transition-all duration-500 hover:-translate-y-2">
+                    <div class="img-fallback-2 overflow-hidden h-56">
+                        <img src="https://images.unsplash.com/photo-1757940556610-a114be4733bf?auto=format&fit=crop&w=600&q=80" 
+                             alt="Финская сауна" 
+                             class="w-full h-full object-cover img-zoom"
+                             onerror="this.style.opacity='0'">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-serif text-xl text-beige mb-2">Финская сауна</h3>
+                        <p class="text-sm text-beige/60 mb-3">Сухой жар и аромат скандинавских хвойных пород</p>
+                        <div class="flex items-center gap-2 text-xs text-gold/80 mb-4">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                            <span>До 4 гостей</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-gold font-serif text-xl">3 800 ₽<span class="text-xs text-beige/50">/час</span></span>
+                            <button onclick="openBathModal(1)" class="text-sm text-beige/60 hover:text-gold transition-colors border-b border-beige/20 hover:border-gold">Подробнее</button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Bath 3 -->
+                <div class="group bg-cedar rounded-lg overflow-hidden gold-glow transition-all duration-500 hover:-translate-y-2">
+                    <div class="img-fallback-3 overflow-hidden h-56">
+                        <img src="https://images.unsplash.com/photo-1757940661240-f2e8d2ff93bf?auto=format&fit=crop&w=600&q=80" 
+                             alt="VIP-парная" 
+                             class="w-full h-full object-cover img-zoom"
+                             onerror="this.style.opacity='0'">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-serif text-xl text-beige mb-2">VIP-парная</h3>
+                        <p class="text-sm text-beige/60 mb-3">Эксклюзивное пространство с камином и зоной отдыха</p>
+                        <div class="flex items-center gap-2 text-xs text-gold/80 mb-4">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                            <span>До 8 гостей</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-gold font-serif text-xl">7 000 ₽<span class="text-xs text-beige/50">/час</span></span>
+                            <button onclick="openBathModal(2)" class="text-sm text-beige/60 hover:text-gold transition-colors border-b border-beige/20 hover:border-gold">Подробнее</button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Bath 4 -->
+                <div class="group bg-cedar rounded-lg overflow-hidden gold-glow transition-all duration-500 hover:-translate-y-2">
+                    <div class="img-fallback overflow-hidden h-56">
+                        <img src="https://images.unsplash.com/photo-1786799901347-e45b3e2d64ea?auto=format&fit=crop&w=600&q=80" 
+                             alt="Семейный банный комплекс" 
+                             class="w-full h-full object-cover img-zoom"
+                             onerror="this.style.opacity='0'">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-serif text-xl text-beige mb-2">Семейный комплекс</h3>
+                        <p class="text-sm text-beige/60 mb-3">Просторный комплекс с бассейном и комнатой отдыха</p>
+                        <div class="flex items-center gap-2 text-xs text-gold/80 mb-4">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                            <span>До 12 гостей</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-gold font-serif text-xl">9 500 ₽<span class="text-xs text-beige/50">/час</span></span>
+                            <button onclick="openBathModal(3)" class="text-sm text-beige/60 hover:text-gold transition-colors border-b border-beige/20 hover:border-gold">Подробнее</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SERVICES SECTION -->
+    <section id="services" class="py-24 lg:py-32 bg-cedar/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal">
+                <span class="text-gold text-sm tracking-[0.2em] uppercase">Наши услуги</span>
+                <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-light mt-4 text-beige">
+                    Искусство <span class="text-gold">расслабления</span>
+                </h2>
+                <p class="text-beige/60 mt-4 max-w-2xl mx-auto">Полный спектр банных и SPA-процедур для вашего тела и души</p>
+            </div>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 reveal">
+                <!-- Service 1 -->
+                <div class="group relative rounded-lg overflow-hidden gold-glow transition-all duration-500 hover:-translate-y-2">
+                    <div class="img-fallback-2 h-72 relative">
+                        <img src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=600&q=80" 
+                             alt="Профессиональное парение" 
+                             class="w-full h-full object-cover img-zoom"
+                             onerror="this.style.opacity='0'">
+                        <div class="absolute inset-0 bg-gradient-to-t from-dark-wood via-dark-wood/30 to-transparent"></div>
+                    </div>
+                    <div class="absolute bottom-0 left-0 right-0 p-6">
+                        <h3 class="font-serif text-xl text-beige mb-2">Профессиональное парение</h3>
+                        <p class="text-sm text-beige/60">Опытные парильщики с авторскими техниками</p>
+                    </div>
+                </div>
+                <!-- Service 2 -->
+                <div class="group relative rounded-lg overflow-hidden gold-glow transition-all duration-500 hover:-translate-y-2">
+                    <div class="img-fallback-3 h-72 relative">
+                        <img src="https://images.unsplash.com/photo-1540555700478-4be289fbec6d?auto=format&fit=crop&w=600&q=80" 
+                             alt="SPA-процедуры" 
+                             class="w-full h-full object-cover img-zoom"
+                             onerror="this.style.opacity='0'">
+                        <div class="absolute inset-0 bg-gradient-to-t from-dark-wood via-dark-wood/30 to-transparent"></div>
+                    </div>
+                    <div class="absolute bottom-0 left-0 right-0 p-6">
+                        <h3 class="font-serif text-xl text-beige mb-2">SPA-процедуры</h3>
+                        <p class="text-sm text-beige/60">Пилинги, обёртывания и маски на натуральной основе</p>
+                    </div>
+                </div>
+                <!-- Service 3 -->
+                <div class="group relative rounded-lg overflow-hidden gold-glow transition-all duration-500 hover:-translate-y-2">
+                    <div class="img-fallback h-72 relative">
+                        <img src="https://images.unsplash.com/photo-1519823551278-64ac92734fb1?auto=format&fit=crop&w=600&q=80" 
+                             alt="Массаж" 
+                             class="w-full h-full object-cover img-zoom"
+                             onerror="this.style.opacity='0'">
+                        <div class="absolute inset-0 bg-gradient-to-t from-dark-wood via-dark-wood/30 to-transparent"></div>
+                    </div>
+                    <div class="absolute bottom-0 left-0 right-0 p-6">
+                        <h3 class="font-serif text-xl text-beige mb-2">Массаж</h3>
+                        <p class="text-sm text-beige/60">Классический, спортивный и расслабляющий массаж</p>
+                    </div>
+                </div>
+                <!-- Service 4 -->
+                <div class="group relative rounded-lg overflow-hidden gold-glow transition-all duration-500 hover:-translate-y-2">
+                    <div class="img-fallback-3 h-72 relative">
+                        <img src="https://images.unsplash.com/photo-1575052814086-f385e2e2ad1b?auto=format&fit=crop&w=600&q=80" 
+                             alt="Купели" 
+                             class="w-full h-full object-cover img-zoom"
+                             onerror="this.style.opacity='0'">
+                        <div class="absolute inset-0 bg-gradient-to-t from-dark-wood via-dark-wood/30 to-transparent"></div>
+                    </div>
+                    <div class="absolute bottom-0 left-0 right-0 p-6">
+                        <h3 class="font-serif text-xl text-beige mb-2">Купели</h3>
+                        <p class="text-sm text-beige/60">Ледяная купель и тёплый бассейн с гидромассажем</p>
+                    </div>
+                </div>
+                <!-- Service 5 -->
+                <div class="group relative rounded-lg overflow-hidden gold-glow transition-all duration-500 hover:-translate-y-2">
+                    <div class="img-fallback-2 h-72 relative">
+                        <img src="https://images.unsplash.com/photo-1600334089648-b0d9d3028eb2?auto=format&fit=crop&w=600&q=80" 
+                             alt="Ароматерапия" 
+                             class="w-full h-full object-cover img-zoom"
+                             onerror="this.style.opacity='0'">
+                        <div class="absolute inset-0 bg-gradient-to-t from-dark-wood via-dark-wood/30 to-transparent"></div>
+                    </div>
+                    <div class="absolute bottom-0 left-0 right-0 p-6">
+                        <h3 class="font-serif text-xl text-beige mb-2">Ароматерапия</h3>
+                        <p class="text-sm text-beige/60">Эфирные масла и травяные настои для парной</p>
+                    </div>
+                </div>
+                <!-- Service 6 -->
+                <div class="group relative rounded-lg overflow-hidden gold-glow transition-all duration-500 hover:-translate-y-2">
+                    <div class="img-fallback h-72 relative">
+                        <img src="https://images.unsplash.com/photo-1596178065887-1198b6148b2b?auto=format&fit=crop&w=600&q=80" 
+                             alt="Банные программы" 
+                             class="w-full h-full object-cover img-zoom"
+                             onerror="this.style.opacity='0'">
+                        <div class="absolute inset-0 bg-gradient-to-t from-dark-wood via-dark-wood/30 to-transparent"></div>
+                    </div>
+                    <div class="absolute bottom-0 left-0 right-0 p-6">
+                        <h3 class="font-serif text-xl text-beige mb-2">Банные программы</h3>
+                        <p class="text-sm text-beige/60">Комплексные программы на 3–5 часов с полным сопровождением</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- GALLERY SECTION -->
+    <section id="gallery" class="py-24 lg:py-32">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal">
+                <span class="text-gold text-sm tracking-[0.2em] uppercase">Атмосфера</span>
+                <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-light mt-4 text-beige">
+                    Наша <span class="text-gold">галерея</span>
+                </h2>
+                <p class="text-beige/60 mt-4 max-w-2xl mx-auto">Почувствуйте атмосферу SIBERIAN STEAM через фотографии</p>
+            </div>
+            <div class="gallery-masonry reveal">
+                <div class="cursor-pointer img-fallback rounded-lg overflow-hidden" onclick="openLightbox(0)">
+                    <img src="https://images.unsplash.com/photo-1583416750470-965b2707b355?auto=format&fit=crop&w=800&q=80" 
+                         alt="Баня 1" class="w-full h-80 object-cover img-zoom" onerror="this.style.opacity='0'">
+                </div>
+                <div class="cursor-pointer img-fallback-2 rounded-lg overflow-hidden" onclick="openLightbox(1)">
+                    <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=800&q=80" 
+                         alt="Баня 2" class="w-full h-64 object-cover img-zoom" onerror="this.style.opacity='0'">
+                </div>
+                <div class="cursor-pointer img-fallback-3 rounded-lg overflow-hidden" onclick="openLightbox(2)">
+                    <img src="https://images.unsplash.com/photo-1660735698223-23a4edefa264?auto=format&fit=crop&w=800&q=80" 
+                         alt="Баня 3" class="w-full h-96 object-cover img-zoom" onerror="this.style.opacity='0'">
+                </div>
+                <div class="cursor-pointer img-fallback rounded-lg overflow-hidden" onclick="openLightbox(3)">
+                    <img src="https://images.unsplash.com/photo-1728404259075-209cfb5bb89c?auto=format&fit=crop&w=800&q=80" 
+                         alt="Баня 4" class="w-full h-72 object-cover img-zoom" onerror="this.style.opacity='0'">
+                </div>
+                <div class="cursor-pointer img-fallback-2 rounded-lg overflow-hidden" onclick="openLightbox(4)">
+                    <img src="https://images.unsplash.com/photo-1757940661240-f2e8d2ff93bf?auto=format&fit=crop&w=800&q=80" 
+                         alt="Баня 5" class="w-full h-80 object-cover img-zoom" onerror="this.style.opacity='0'">
+                </div>
+                <div class="cursor-pointer img-fallback-3 rounded-lg overflow-hidden" onclick="openLightbox(5)">
+                    <img src="https://images.unsplash.com/photo-1678988227223-45112511eca2?auto=format&fit=crop&w=800&q=80" 
+                         alt="Баня 6" class="w-full h-64 object-cover img-zoom" onerror="this.style.opacity='0'">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PRICING SECTION -->
+    <section id="pricing" class="py-24 lg:py-32 bg-cedar/50">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal">
+                <span class="text-gold text-sm tracking-[0.2em] uppercase">Стоимость</span>
+                <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-light mt-4 text-beige">
+                    Наши <span class="text-gold">тарифы</span>
+                </h2>
+                <p class="text-beige/60 mt-4 max-w-2xl mx-auto">Прозрачное ценообразование без скрытых платежей</p>
+            </div>
+            <div class="reveal overflow-x-auto">
+                <table class="w-full min-w-[600px]">
+                    <thead>
+                        <tr class="border-b border-gold/20">
+                            <th class="text-left py-4 px-4 font-serif text-lg text-beige">Услуга</th>
+                            <th class="text-center py-4 px-4 font-serif text-lg text-beige">Мин. время</th>
+                            <th class="text-center py-4 px-4 font-serif text-lg text-beige">Стоимость/час</th>
+                            <th class="text-center py-4 px-4 font-serif text-lg text-beige">Доп. час</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-b border-gold/10 hover:bg-gold/5 transition-colors">
+                            <td class="py-5 px-4 text-beige/80">Русская баня <span class="text-xs text-beige/40">(до 6 чел.)</span></td>
+                            <td class="text-center py-5 px-4 text-beige/60">2 часа</td>
+                            <td class="text-center py-5 px-4 text-gold font-serif text-lg">4 500 ₽</td>
+                            <td class="text-center py-5 px-4 text-beige/60">4 000 ₽</td>
+                        </tr>
+                        <tr class="border-b border-gold/10 hover:bg-gold/5 transition-colors">
+                            <td class="py-5 px-4 text-beige/80">Финская сауна <span class="text-xs text-beige/40">(до 4 чел.)</span></td>
+                            <td class="text-center py-5 px-4 text-beige/60">2 часа</td>
+                            <td class="text-center py-5 px-4 text-gold font-serif text-lg">3 800 ₽</td>
+                            <td class="text-center py-5 px-4 text-beige/60">3 500 ₽</td>
+                        </tr>
+                        <tr class="border-b border-gold/10 hover:bg-gold/5 transition-colors">
+                            <td class="py-5 px-4 text-beige/80">VIP-парная <span class="text-xs text-beige/40">(до 8 чел.)</span></td>
+                            <td class="text-center py-5 px-4 text-beige/60">3 часа</td>
+                            <td class="text-center py-5 px-4 text-gold font-serif text-lg">7 000 ₽</td>
+                            <td class="text-center py-5 px-4 text-beige/60">6 500 ₽</td>
+                        </tr>
+                        <tr class="border-b border-gold/10 hover:bg-gold/5 transition-colors">
+                            <td class="py-5 px-4 text-beige/80">Семейный комплекс <span class="text-xs text-beige/40">(до 12 чел.)</span></td>
+                            <td class="text-center py-5 px-4 text-beige/60">3 часа</td>
+                            <td class="text-center py-5 px-4 text-gold font-serif text-lg">9 500 ₽</td>
+                            <td class="text-center py-5 px-4 text-beige/60">8 500 ₽</td>
+                        </tr>
+                        <tr class="border-b border-gold/10 hover:bg-gold/5 transition-colors">
+                            <td class="py-5 px-4 text-beige/80">Профессиональное парение</td>
+                            <td class="text-center py-5 px-4 text-beige/60">30 мин</td>
+                            <td class="text-center py-5 px-4 text-gold font-serif text-lg">2 500 ₽</td>
+                            <td class="text-center py-5 px-4 text-beige/60">—</td>
+                        </tr>
+                        <tr class="border-b border-gold/10 hover:bg-gold/5 transition-colors">
+                            <td class="py-5 px-4 text-beige/80">Массаж (классический)</td>
+                            <td class="text-center py-5 px-4 text-beige/60">60 мин</td>
+                            <td class="text-center py-5 px-4 text-gold font-serif text-lg">3 000 ₽</td>
+                            <td class="text-center py-5 px-4 text-beige/60">—</td>
+                        </tr>
+                        <tr class="hover:bg-gold/5 transition-colors">
+                            <td class="py-5 px-4 text-beige/80">Банный набор (веник, простыня, тапочки)</td>
+                            <td class="text-center py-5 px-4 text-beige/60">—</td>
+                            <td class="text-center py-5 px-4 text-gold font-serif text-lg">800 ₽</td>
+                            <td class="text-center py-5 px-4 text-beige/60">—</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-center text-beige/40 text-sm mt-8 italic">* Цены носят демонстрационный характер. Актуальный прайс уточняйте по телефону.</p>
+        </div>
+    </section>
+
+    <!-- BOOKING SECTION -->
+    <section id="booking" class="py-24 lg:py-32">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal">
+                <span class="text-gold text-sm tracking-[0.2em] uppercase">Онлайн-бронирование</span>
+                <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-light mt-4 text-beige">
+                    Забронируйте <span class="text-gold">ваш отдых</span>
+                </h2>
+                <p class="text-beige/60 mt-4 max-w-2xl mx-auto">Заполните форму, и мы свяжемся с вами для подтверждения</p>
+            </div>
+            <div class="reveal bg-cedar rounded-xl p-8 sm:p-12 gold-glow">
+                <form id="booking-form" class="space-y-6">
+                    <div class="grid sm:grid-cols-2 gap-6">
+                        <!-- Bath selection -->
+                        <div>
+                            <label class="block text-sm text-beige/70 mb-2">Выберите баню *</label>
+                            <select id="book-bath" class="w-full bg-dark-wood border border-gold/20 rounded px-4 py-3 text-beige focus:border-gold focus:outline-none transition-colors" onchange="calculateTotal()">
+                                <option value="4500">Русская баня — 4 500 ₽/час</option>
+                                <option value="3800">Финская сауна — 3 800 ₽/час</option>
+                                <option value="7000">VIP-парная — 7 000 ₽/час</option>
+                                <option value="9500">Семейный комплекс — 9 500 ₽/час</option>
+                            </select>
+                        </div>
+                        <!-- Guests -->
+                        <div>
+                            <label class="block text-sm text-beige/70 mb-2">Количество гостей *</label>
+                            <input type="number" id="book-guests" min="1" max="12" value="2" class="w-full bg-dark-wood border border-gold/20 rounded px-4 py-3 text-beige focus:border-gold focus:outline-none transition-colors" onchange="calculateTotal()">
+                        </div>
+                    </div>
+                    <div class="grid sm:grid-cols-3 gap-6">
+                        <!-- Date -->
+                        <div>
+                            <label class="block text-sm text-beige/70 mb-2">Дата *</label>
+                            <input type="date" id="book-date" class="w-full bg-dark-wood border border-gold/20 rounded px-4 py-3 text-beige focus:border-gold focus:outline-none transition-colors" onchange="calculateTotal()">
+                        </div>
+                        <!-- Time -->
+                        <div>
+                            <label class="block text-sm text-beige/70 mb-2">Время начала *</label>
+                            <select id="book-time" class="w-full bg-dark-wood border border-gold/20 rounded px-4 py-3 text-beige focus:border-gold focus:outline-none transition-colors">
+                                <option value="09:00">09:00</option>
+                                <option value="10:00">10:00</option>
+                                <option value="11:00">11:00</option>
+                                <option value="12:00">12:00</option>
+                                <option value="13:00">13:00</option>
+                                <option value="14:00">14:00</option>
+                                <option value="15:00">15:00</option>
+                                <option value="16:00">16:00</option>
+                                <option value="17:00">17:00</option>
+                                <option value="18:00" selected>18:00</option>
+                                <option value="19:00">19:00</option>
+                                <option value="20:00">20:00</option>
+                                <option value="21:00">21:00</option>
+                                <option value="22:00">22:00</option>
+                            </select>
+                        </div>
+                        <!-- Hours -->
+                        <div>
+                            <label class="block text-sm text-beige/70 mb-2">Количество часов *</label>
+                            <input type="number" id="book-hours" min="2" max="8" value="3" class="w-full bg-dark-wood border border-gold/20 rounded px-4 py-3 text-beige focus:border-gold focus:outline-none transition-colors" onchange="calculateTotal()">
+                        </div>
+                    </div>
+                    <div class="grid sm:grid-cols-2 gap-6">
+                        <!-- Name -->
+                        <div>
+                            <label class="block text-sm text-beige/70 mb-2">Ваше имя *</label>
+                            <input type="text" id="book-name" placeholder="Иван Иванов" class="w-full bg-dark-wood border border-gold/20 rounded px-4 py-3 text-beige placeholder-beige/30 focus:border-gold focus:outline-none transition-colors">
+                        </div>
+                        <!-- Phone -->
+                        <div>
+                            <label class="block text-sm text-beige/70 mb-2">Телефон *</label>
+                            <input type="tel" id="book-phone" placeholder="+7 (999) 123-45-67" class="w-full bg-dark-wood border border-gold/20 rounded px-4 py-3 text-beige placeholder-beige/30 focus:border-gold focus:outline-none transition-colors">
+                        </div>
+                    </div>
+                    <!-- Comment -->
+                    <div>
+                        <label class="block text-sm text-beige/70 mb-2">Комментарий</label>
+                        <textarea id="book-comment" rows="3" placeholder="Особые пожелания или вопросы..." class="w-full bg-dark-wood border border-gold/20 rounded px-4 py-3 text-beige placeholder-beige/30 focus:border-gold focus:outline-none transition-colors resize-none"></textarea>
+                    </div>
+                    <!-- Total -->
+                    <div class="bg-dark-wood/50 rounded-lg p-6 border border-gold/10">
+                        <div class="flex items-center justify-between">
+                            <span class="text-beige/70">Предварительная стоимость:</span>
+                            <span id="book-total" class="font-serif text-2xl text-gold">13 500 ₽</span>
+                        </div>
+                        <p class="text-xs text-beige/40 mt-2">* Расчёт является предварительным. Окончательная стоимость может отличаться.</p>
+                    </div>
+                    <!-- Submit -->
+                    <button type="submit" class="w-full btn-gold bg-gold hover:bg-gold-light text-dark-wood font-semibold py-4 rounded text-sm tracking-wider transition-all duration-300">
+                        ОТПРАВИТЬ ЗАЯВКУ
+                    </button>
+                    <p class="text-center text-beige/40 text-xs italic">⚠ Сайт работает в демонстрационном режиме. Бронирование не является подтверждённым.</p>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTACTS SECTION -->
+    <section id="contacts" class="py-24 lg:py-32 bg-cedar/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal">
+                <span class="text-gold text-sm tracking-[0.2em] uppercase">Связаться с нами</span>
+                <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-light mt-4 text-beige">
+                    Наши <span class="text-gold">контакты</span>
+                </h2>
+            </div>
+            <div class="reveal grid md:grid-cols-3 gap-8">
+                <!-- Address -->
+                <div class="text-center p-8 bg-cedar rounded-lg gold-glow transition-all duration-300">
+                    <div class="w-14 h-14 mx-auto mb-4 rounded-full border border-gold/30 flex items-center justify-center">
+                        <svg class="w-6 h-6 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-serif text-lg text-beige mb-2">Адрес</h3>
+                    <p class="text-beige/60 text-sm">г. Новосибирск,<br>ул. Кедровая, д. 42</p>
+                </div>
+                <!-- Phone -->
+                <div class="text-center p-8 bg-cedar rounded-lg gold-glow transition-all duration-300">
+                    <div class="w-14 h-14 mx-auto mb-4 rounded-full border border-gold/30 flex items-center justify-center">
+                        <svg class="w-6 h-6 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-serif text-lg text-beige mb-2">Телефон</h3>
+                    <p class="text-beige/60 text-sm">+7 (383) 555-42-42</p>
+                    <p class="text-beige/60 text-sm mt-1">+7 (913) 555-42-42</p>
+                </div>
+                <!-- Hours -->
+                <div class="text-center p-8 bg-cedar rounded-lg gold-glow transition-all duration-300">
+                    <div class="w-14 h-14 mx-auto mb-4 rounded-full border border-gold/30 flex items-center justify-center">
+                        <svg class="w-6 h-6 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-serif text-lg text-beige mb-2">Режим работы</h3>
+                    <p class="text-beige/60 text-sm">Ежедневно: 09:00 — 00:00</p>
+                    <p class="text-beige/60 text-sm mt-1">Без выходных</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="py-12 border-t border-gold/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full border border-gold/50 flex items-center justify-center">
+                        <span class="text-gold font-serif text-sm font-bold">S</span>
+                    </div>
+                    <span class="font-serif text-lg tracking-wider text-beige/70">SIBERIAN <span class="text-gold/70">STEAM</span></span>
+                </div>
+                <p class="text-beige/40 text-sm text-center">© 2024 SIBERIAN STEAM. Все права защищены. Демонстрационный сайт.</p>
+                <div class="flex items-center gap-4">
+                    <a href="#" class="text-beige/40 hover:text-gold transition-colors">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                    </a>
+                    <a href="#" class="text-beige/40 hover:text-gold transition-colors">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"/></svg>
+                    </a>
+                    <a href="#" class="text-beige/40 hover:text-gold transition-colors">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/></svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- BATH DETAIL MODAL -->
+    <div id="bath-modal" class="modal-overlay fixed inset-0 z-[60] flex items-center justify-center p-4 bg-dark-wood/90">
+        <div class="modal-content bg-cedar rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-gold/20">
+            <div class="relative">
+                <div class="img-fallback h-56 sm:h-72">
+                    <img id="modal-bath-img" src="" alt="" class="w-full h-full object-cover" onerror="this.style.opacity='0'">
+                </div>
+                <button onclick="closeBathModal()" class="absolute top-4 right-4 w-10 h-10 bg-dark-wood/80 rounded-full flex items-center justify-center text-beige hover:text-gold transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="p-8">
+                <h3 id="modal-bath-title" class="font-serif text-2xl sm:text-3xl text-beige mb-4"></h3>
+                <p id="modal-bath-desc" class="text-beige/70 leading-relaxed mb-6"></p>
+                <div id="modal-bath-features" class="space-y-3 mb-8"></div>
+                <div class="flex items-center justify-between pt-6 border-t border-gold/10">
+                    <span id="modal-bath-price" class="font-serif text-2xl text-gold"></span>
+                    <a href="#booking" onclick="closeBathModal()" class="btn-gold bg-gold hover:bg-gold-light text-dark-wood font-semibold px-6 py-3 rounded text-sm transition-all duration-300">
+                        Забронировать
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LIGHTBOX -->
+    <div id="lightbox" class="lightbox fixed inset-0 z-[70] flex items-center justify-center bg-dark-wood/95">
+        <button onclick="closeLightbox()" class="absolute top-6 right-6 w-12 h-12 bg-cedar/80 rounded-full flex items-center justify-center text-beige hover:text-gold transition-colors z-10">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+        <button onclick="prevImage()" class="absolute left-4 sm:left-8 top-1/2 -translate-y-1/2 w-12 h-12 bg-cedar/80 rounded-full flex items-center justify-center text-beige hover:text-gold transition-colors z-10">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <button onclick="nextImage()" class="absolute right-4 sm:right-8 top-1/2 -translate-y-1/2 w-12 h-12 bg-cedar/80 rounded-full flex items-center justify-center text-beige hover:text-gold transition-colors z-10">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <div class="max-w-5xl max-h-[80vh] mx-16">
+            <img id="lightbox-img" src="" alt="" class="max-w-full max-h-[80vh] object-contain rounded-lg" onerror="this.style.opacity='0'">
+        </div>
+        <div class="absolute bottom-6 left-1/2 -translate-x-1/2 text-beige/50 text-sm">
+            <span id="lightbox-counter">1 / 6</span>
+        </div>
+    </div>
+
+    <!-- BOOKING CONFIRMATION MODAL -->
+    <div id="confirm-modal" class="modal-overlay fixed inset-0 z-[60] flex items-center justify-center p-4 bg-dark-wood/90">
+        <div class="modal-content bg-cedar rounded-xl max-w-md w-full p-8 text-center border border-gold/20">
+            <div class="w-16 h-16 mx-auto mb-6 rounded-full border-2 border-gold flex items-center justify-center">
+                <svg class="w-8 h-8 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <h3 class="font-serif text-2xl text-beige mb-4">Заявка отправлена!</h3>
+            <p class="text-beige/70 mb-6">Спасибо за ваш выбор. Мы свяжемся с вами в ближайшее время для подтверждения бронирования.</p>
+            <div id="confirm-details" class="text-left bg-dark-wood/50 rounded-lg p-4 mb-6 text-sm space-y-2"></div>
+            <button onclick="closeConfirmModal()" class="btn-gold bg-gold hover:bg-gold-light text-dark-wood font-semibold px-8 py-3 rounded text-sm transition-all duration-300">
+                Отлично!
+            </button>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        // ===== DATA =====
+        const bathsData = [
+            {
+                title: 'Русская баня',
+                img: 'https://images.unsplash.com/photo-1728404259075-209cfb5bb89c?auto=format&fit=crop&w=1200&q=80',
+                desc: 'Классическая русская парная на дровах, построенная из отборного алтайского кедра. Настоящий мягкий пар, аромат берёзовых и дубовых веников, каменная печь-каменка с открытыми камнями — всё как в лучших традициях русского банного искусства. Просторная парилка, комната отдыха с самоваром и травяным чаем, купель с ледяной водой для контрастных процедур.',
+                features: ['Парная на дровах с каменной каменкой', 'Вместимость до 6 гостей', 'Комната отдыха с чайной церемонией', 'Купель с ледяной водой', 'Берёзовые и дубовые веники включены', 'Ароматерапия натуральными маслами'],
+                price: '4 500 ₽/час'
+            },
+            {
+                title: 'Финская сауна',
+                img: 'https://images.unsplash.com/photo-1757940556610-a114be4733bf?auto=format&fit=crop&w=1200&q=80',
+                desc: 'Уютная финская сауна с сухим жаром до 110°C. Интерьер выполнен из скандинавской сосны и канадского кедра. Идеальна для тех, кто предпочитает интенсивный сухой жар и аромат хвойных пород. Электрическая печь с каменной засыпкой обеспечивает равномерный прогрев. Компактное, но продуманное пространство для ценителей классической сауны.',
+                features: ['Сухой жар до 110°C', 'Вместимость до 4 гостей', 'Интерьер из скандинавской сосны', 'Электрическая печь с камнями', 'Зона отдыха с панорамным видом', 'Набор ароматов для сауны'],
+                price: '3 800 ₽/час'
+            },
+            {
+                title: 'VIP-парная',
+                img: 'https://images.unsplash.com/photo-1757940661240-f2e8d2ff93bf?auto=format&fit=crop&w=1200&q=80',
+                desc: 'Эксклюзивное пространство для самых взыскательных гостей. Просторная VIP-парная с авторской печью, камином в зоне отдыха, персональным парильщиком и полным сопровождением. Отделка из редких пород дерева, дизайнерское освещение, мраморные элементы. Отдельная комната для чайной церемонии и зона для массажа.',
+                features: ['Авторская печь ручной работы', 'Камин в зоне отдыха', 'Вместимость до 8 гостей', 'Персональный парильщик', 'Мраморные элементы отделки', 'Комната для чайной церемонии', 'Зона для массажа', 'Премиум банные принадлежности'],
+                price: '7 000 ₽/час'
+            },
+            {
+                title: 'Семейный банный комплекс',
+                img: 'https://images.unsplash.com/photo-1786799901347-e45b3e2d64ea?auto=format&fit=crop&w=1200&q=80',
+                desc: 'Просторный банный комплекс, идеально подходящий для семейного отдыха или дружеских компаний. Включает русскую парную, финскую сауну, тёплый бассейн с подсветкой, джакузи, просторную комнату отдыха с бильярдом и караоке. Отдельная кухня-барбекю. Всё необходимое для полноценного отдыха на весь день.',
+                features: ['Две парные (русская + финская)', 'Тёплый бассейн с подсветкой', 'Джакузи на 4 персоны', 'Вместимость до 12 гостей', 'Комната отдыха с бильярдом', 'Кухня-барбекю', 'Караоке-система', 'Детская зона'],
+                price: '9 500 ₽/час'
+            }
+        ];
+
+        const galleryImages = [
+            'https://images.unsplash.com/photo-1583416750470-965b2707b355?auto=format&fit=crop&w=1600&q=80',
+            'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1600&q=80',
+            'https://images.unsplash.com/photo-1660735698223-23a4edefa264?auto=format&fit=crop&w=1600&q=80',
+            'https://images.unsplash.com/photo-1728404259075-209cfb5bb89c?auto=format&fit=crop&w=1600&q=80',
+            'https://images.unsplash.com/photo-1757940661240-f2e8d2ff93bf?auto=format&fit=crop&w=1600&q=80',
+            'https://images.unsplash.com/photo-1678988227223-45112511eca2?auto=format&fit=crop&w=1600&q=80'
+        ];
+
+        let currentLightboxIndex = 0;
+
+        // ===== MOBILE MENU =====
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        // Close mobile menu on link click
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        // ===== SCROLL REVEAL =====
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // ===== HEADER SCROLL EFFECT =====
+        const header = document.getElementById('header');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 100) {
+                header.classList.add('bg-dark-wood/90', 'shadow-lg');
+            } else {
+                header.classList.remove('bg-dark-wood/90', 'shadow-lg');
+            }
+        });
+
+        // ===== BATH MODAL =====
+        function openBathModal(index) {
+            const bath = bathsData[index];
+            const modal = document.getElementById('bath-modal');
+            document.getElementById('modal-bath-img').src = bath.img;
+            document.getElementById('modal-bath-img').alt = bath.title;
+            document.getElementById('modal-bath-title').textContent = bath.title;
+            document.getElementById('modal-bath-desc').textContent = bath.desc;
+            document.getElementById('modal-bath-price').textContent = bath.price;
+            
+            const featuresContainer = document.getElementById('modal-bath-features');
+            featuresContainer.innerHTML = '<h4 class="text-beige font-serif text-lg mb-3">Особенности:</h4>';
+            bath.features.forEach(feature => {
+                featuresContainer.innerHTML += `
+                    <div class="flex items-center gap-3">
+                        <div class="w-2 h-2 rounded-full bg-gold flex-shrink-0"></div>
+                        <span class="text-beige/70 text-sm">${feature}</span>
+                    </div>
+                `;
+            });
+            
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeBathModal() {
+            document.getElementById('bath-modal').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // ===== LIGHTBOX =====
+        function openLightbox(index) {
+            currentLightboxIndex = index;
+            updateLightbox();
+            document.getElementById('lightbox').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        function nextImage() {
+            currentLightboxIndex = (currentLightboxIndex + 1) % galleryImages.length;
+            updateLightbox();
+        }
+
+        function prevImage() {
+            currentLightboxIndex = (currentLightboxIndex - 1 + galleryImages.length) % galleryImages.length;
+            updateLightbox();
+        }
+
+        function updateLightbox() {
+            document.getElementById('lightbox-img').src = galleryImages[currentLightboxIndex];
+            document.getElementById('lightbox-counter').textContent = `${currentLightboxIndex + 1} / ${galleryImages.length}`;
+        }
+
+        // Keyboard navigation for lightbox
+        document.addEventListener('keydown', (e) => {
+            const lightbox = document.getElementById('lightbox');
+            if (!lightbox.classList.contains('active')) return;
+            if (e.key === 'ArrowRight') nextImage();
+            if (e.key === 'ArrowLeft') prevImage();
+            if (e.key === 'Escape') closeLightbox();
+        });
+
+        // Close modals on overlay click
+        document.getElementById('bath-modal').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) closeBathModal();
+        });
+        document.getElementById('lightbox').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) closeLightbox();
+        });
+
+        // ===== BOOKING FORM =====
+        function calculateTotal() {
+            const pricePerHour = parseInt(document.getElementById('book-bath').value);
+            const hours = parseInt(document.getElementById('book-hours').value) || 2;
+            const total = pricePerHour * hours;
+            document.getElementById('book-total').textContent = total.toLocaleString('ru-RU') + ' ₽';
+        }
+
+        // Set min date to today
+        const dateInput = document.getElementById('book-date');
+        const today = new Date().toISOString().split('T')[0];
+        dateInput.setAttribute('min', today);
+        dateInput.value = today;
+
+        // Form submission
+        document.getElementById('booking-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('book-name').value.trim();
+            const phone = document.getElementById('book-phone').value.trim();
+            const bath = document.getElementById('book-bath');
+            const date = document.getElementById('book-date').value;
+            const time = document.getElementById('book-time').value;
+            const hours = document.getElementById('book-hours').value;
+            const guests = document.getElementById('book-guests').value;
+
+            // Validation
+            if (!name) { alert('Пожалуйста, укажите ваше имя'); return; }
+            if (!phone) { alert('Пожалуйста, укажите ваш телефон'); return; }
+            if (!date) { alert('Пожалуйста, выберите дату'); return; }
+
+            // Show confirmation
+            const bathName = bath.options[bath.selectedIndex].text.split(' — ')[0];
+            const total = document.getElementById('book-total').textContent;
+            
+            const detailsEl = document.getElementById('confirm-details');
+            detailsEl.innerHTML = `
+                <div class="flex justify-between"><span class="text-beige/50">Баня:</span><span class="text-beige">${bathName}</span></div>
+                <div class="flex justify-between"><span class="text-beige/50">Дата:</span><span class="text-beige">${formatDate(date)}</span></div>
+                <div class="flex justify-between"><span class="text-beige/50">Время:</span><span class="text-beige">${time}</span></div>
+                <div class="flex justify-between"><span class="text-beige/50">Длительность:</span><span class="text-beige">${hours} ч.</span></div>
+                <div class="flex justify-between"><span class="text-beige/50">Гостей:</span><span class="text-beige">${guests}</span></div>
+                <div class="flex justify-between border-t border-gold/10 pt-2 mt-2"><span class="text-beige/50">Итого:</span><span class="text-gold font-semibold">${total}</span></div>
+            `;
+            
+            document.getElementById('confirm-modal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+            
+            // Reset form
+            document.getElementById('booking-form').reset();
+            dateInput.value = today;
+            calculateTotal();
+        });
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        document.getElementById('confirm-modal').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) closeConfirmModal();
+        });
+
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            const months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+            return `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}`;
+        }
+
+        // Initial calculation
+        calculateTotal();
+
+        // ===== SMOOTH SCROLL FOR ANCHOR LINKS =====
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
